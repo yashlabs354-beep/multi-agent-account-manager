@@ -710,18 +710,24 @@ async fn set_app_language(
   if webview.label() != "manager" {
     return Err("Only the account manager can change the app language".to_string());
   }
-  let english = match language.as_str() {
-    "en" => true,
-    "zh-CN" => false,
+  // Tiga bahasa UI didukung: "zh-CN" (sumber), "en", dan "id" (bawaan fork ini).
+  // Kode bahasa diteruskan apa adanya ke permukaan native mobile, yang kini
+  // juga mengenal "id".
+  match language.as_str() {
+    "en" | "id" | "zh-CN" => {}
     _ => return Err("Unsupported app language".to_string()),
-  };
+  }
 
   #[cfg(desktop)]
   {
-    let (toggle, quit, tooltip) = if english {
-      ("Show / Hide Window", "Quit 叠号", "叠号 · AI Account Manager")
-    } else {
-      ("显示 / 隐藏窗口", "退出叠号", "叠号 · AI 助手账号切换器")
+    let (toggle, quit, tooltip) = match language.as_str() {
+      "en" => ("Show / Hide Window", "Quit 叠号", "叠号 · AI Account Manager"),
+      "id" => (
+        "Tampilkan / Sembunyikan Jendela",
+        "Keluar 叠号",
+        "叠号 · Pengelola Akun AI",
+      ),
+      _ => ("显示 / 隐藏窗口", "退出叠号", "叠号 · AI 助手账号切换器"),
     };
     let items = app.state::<TrayItems>();
     items.toggle.set_text(toggle).map_err(|err| err.to_string())?;
@@ -732,7 +738,7 @@ async fn set_app_language(
   }
 
   #[cfg(mobile)]
-  platform::mobile::set_ui_language(&app, english).await?;
+  platform::mobile::set_ui_language(&app, &language).await?;
 
   Ok(())
 }

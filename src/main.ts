@@ -4779,6 +4779,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             <select id="modal-language-select" class="modal-input setting-select">
               <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
               <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
+              <option value="id" lang="id" ${getLanguage() === "id" ? "selected" : ""}>Bahasa Indonesia</option>
             </select>
           </label>
           <div class="notify-sound-panel">
@@ -5257,7 +5258,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       `;
     } else if (kModal.tab === "skills") {
       const presetsHtml = GROUP_SKILL_PRESETS.map((p, idx) => {
-        const added = kModal.skillsDraft.some((s) => s.name === p.name);
+        const added = kModal.skillsDraft.some((s) => s.name === p.name || s.name === t(p.name));
         return `<button class="skill-preset-chip" data-add-skill-preset="${idx}" type="button" title="${escapeHtml(t(p.description))}" ${saving || added ? "disabled" : ""}>${added ? "✓" : "+"} ${escapeHtml(t(p.name))}</button>`;
       }).join("");
 
@@ -10576,7 +10577,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
           {
             label: t("全体成员"),
             sub: t("向全部有效成员转发"),
-            insert: getLanguage() === "en" ? "all" : "全体成员",
+            insert: getLanguage() === "zh-CN" ? "全体成员" : "all",
           },
           ...groupByMemberCategory(
             state,
@@ -10879,7 +10880,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
 
   document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    if (value !== "zh-CN" && value !== "en") return;
+    if (value !== "zh-CN" && value !== "en" && value !== "id") return;
     setLanguage(value);
     void syncNativeLanguage();
     rerenderPreservingScroll();
@@ -13952,7 +13953,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       const idx = Number(btn.dataset.addSkillPreset ?? "-1");
       const preset = GROUP_SKILL_PRESETS[idx];
       if (!preset) return;
-      if (modal.skillsDraft.some((s) => s.name === preset.name)) return;
+      if (modal.skillsDraft.some((s) => s.name === preset.name || s.name === t(preset.name))) return;
       if (modal.skillsDraft.length >= 30) {
         modal.error = t("单个群聊最多支持 30 个共享技能");
         render();
@@ -13960,9 +13961,9 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       }
       modal.skillsDraft.push({
         id: `skill_${Date.now()}_${idx}`,
-        name: preset.name,
-        description: preset.description,
-        content: preset.content,
+        name: t(preset.name),
+        description: t(preset.description),
+        content: t(preset.content),
         enabled: true,
       });
       modal.error = undefined;
